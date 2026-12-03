@@ -141,7 +141,7 @@ class HolographyDataProcessor:
                 NA=self._NA, wavelength=wavelength, rIndex=self._n_eff)
         return self._mode_cache[key]
 
-    def _recover_field(self, hologram, lp_cut, lp_order=4, dc_diameter=40,
+    def _recover_field(self, hologram, lp_cut, lp_order=4, dc_diameter=80,
                        demodulated=None):
         """Off-axis recovery (Dobias et al., Opt. Express 2026, Sec. 2): FFT the
         raw intensity, locate the twin sideband sub-pixel, demodulate it to DC,
@@ -160,13 +160,18 @@ class HolographyDataProcessor:
         # Sd = the isolated sideband (the "FFT selection"); ES = its inverse FFT.
         return np.fft.ifft2(np.fft.ifftshift(Sd)), (cyy, cxx), Sd
 
-    def _demodulate(self, hologram, dc_diameter=40):
+    def _demodulate(self, hologram, dc_diameter=80):
         """Locate the carrier and shift the twin sideband to DC. Returns
         (shifted spectrum, (row, col) carrier centroid).
 
         Zero the DC cross and centre disk first: with only a small DC disk
         masked, the residual DC skirt can outshine the sideband on a
         low-contrast frame, and the carrier locks next to DC (~1% fidelity).
+        The disk is 80 px across, not 40: on Rumana's refocused Nov 16 2026
+        sweeps the low-frequency halo reaches past a 40-px disk and the pick
+        landed 24 px from DC while the carrier sat ~108 px out (8 modes,
+        45 frames each: 1.1% -> 68.0% and 13.3% -> 55.8%). Every carrier seen so
+        far sits 89-119 px from DC in the 256-px crop, so 80 leaves them alone.
 
         Then take the brightest single pixel and a 13x13 centre of mass around
         it (the Jun 9 engine's recipe). Don't blur first. Some frames carry two
